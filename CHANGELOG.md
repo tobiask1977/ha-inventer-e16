@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 – unreleased
+
+- **Zone select offers all four zones** (#43): a zone created in the app without a name, or one
+  that lost its last fan, could not be chosen in a fan's *Zone* select. The select now lists zones
+  1–4 of the controller, named or not, like the action `inventer_e16.set_device_zone` already
+  allowed. Moving a fan to an unused zone brings that zone into use, and the integration reloads
+  with a device for it.
+
 ## 0.5.0 – 2026-11-13
 
 Stable release of 0.5.0b1, confirmed on two installations with several zones in #22. Based on #37

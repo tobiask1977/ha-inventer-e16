@@ -113,8 +113,9 @@ class E16Polarity(E16Entity, SelectEntity):
 
 
 class E16DeviceZone(E16Entity, SelectEntity):
-    """Zone of a fan unit (#37): choosing another zone moves the fan there. Offers the zones in use,
-    which includes named zones without devices."""
+    """Zone of a fan unit (#37): choosing another zone moves the fan there. Offers all zones of the
+    controller (#43): every zone answers, used or not, and a zone created in the app may have no
+    name. A fan moved to an unused zone brings it into use (reload)."""
     _attr_entity_category = EntityCategory.CONFIG
 
     def __init__(self, coordinator, entry, key, device, zones):
@@ -126,10 +127,9 @@ class E16DeviceZone(E16Entity, SelectEntity):
         name = zone["name"].strip() if zone else ""
         return f"Zone {zone_id} - {name}" if name and name.lower() != f"zone {zone_id}" else f"Zone {zone_id}"
 
-    def _zone_ids(self):
-        row = self.device_row()
-        current = {row["zone"]} if row and 1 <= row["zone"] <= client.MAX_ZONES else set()
-        return sorted(set(self.zones.zone_ids) | current)
+    @staticmethod
+    def _zone_ids():
+        return range(1, client.MAX_ZONES + 1)
 
     @property
     def options(self):

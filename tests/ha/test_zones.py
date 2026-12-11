@@ -273,11 +273,35 @@ async def test_a_named_zone_without_devices_is_a_target(hass, monkeypatch):
     entry = await _setup(hass, monkeypatch, controller)
     assert entry.runtime_data.zone.zone_ids == (1, 2)
     zone_select = _entity(hass, "select", "2_zone")
-    assert hass.states.get(zone_select).attributes["options"] == ["Zone 1", "Zone 2 - Bedroom"]
+    assert hass.states.get(zone_select).attributes["options"] == ["Zone 1", "Zone 2 - Bedroom", "Zone 3", "Zone 4"]
     await _call(hass, "select", "select_option", zone_select, option="Zone 2 - Bedroom")
     await hass.async_block_till_done()
     assert controller.devices[2][3] == 2
     assert _device(hass, entry, "_2").via_device_id == _device(hass, entry, "_zone2").id
+
+
+async def test_an_unused_zone_without_a_name_is_a_target(hass, monkeypatch):
+    # #43: a zone created in the app without a name, with no device left in it
+    controller = sim.FakeController(zones=2)
+    entry = await _setup(hass, monkeypatch, controller)
+    assert entry.runtime_data.zone.zone_ids == (1, 2)
+    zone_select = _entity(hass, "select", "2_zone")
+    assert hass.states.get(zone_select).attributes["options"] == [
+        "Zone 1", "Zone 2", "Zone 3", "Zone 4"]
+    # Moving a fan there brings the zone into use: reload with a device for zone 4
+    await _call(hass, "select", "select_option", zone_select, option="Zone 4")
+    await hass.async_block_till_done()
+    assert controller.devices[2][3] == 4
+    assert entry.runtime_data.zone.zone_ids == (1, 2, 4)
+    assert _device(hass, entry, "_zone4").name == "inVENTer Zone 4"
+    assert _device(hass, entry, "_2").via_device_id == _device(hass, entry, "_zone4").id
+    assert hass.states.get(zone_select).state == "Zone 4"
+    # And back: zone 4 goes out of use again, but stays selectable
+    await _call(hass, "select", "select_option", zone_select, option="Zone 1")
+    await hass.async_block_till_done()
+    assert controller.devices[2][3] == 1
+    assert entry.runtime_data.zone.zone_ids == (1, 2)
+    assert "Zone 4" in hass.states.get(zone_select).attributes["options"]
 
 
 @pytest.mark.parametrize("zones", [1, 3])
