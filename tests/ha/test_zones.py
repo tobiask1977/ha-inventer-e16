@@ -470,3 +470,19 @@ async def test_fan_units_have_zone_select_entity(hass, monkeypatch):
     await _call(hass, DOMAIN, "set_device_zone", fan_entity, address=2, zone=1)
     assert hass.states.get(fan2_zone_select).state == "Zone 1 - Living room"
     assert controller.devices[2][3] == 1
+
+
+@pytest.mark.parametrize("before", ["on", "off", None])
+async def test_ventilation_dries_keeps_its_hysteresis_across_a_restart(hass, monkeypatch, before):
+    # Dew point difference 4.5 K: between switch-off (4 K) and switch-on (5 K), the state before
+    # the restart decides
+    if before:
+        mock_restore_cache(hass, [State("binary_sensor.inventer_zone_1_ventilation_dries", before)])
+    controller = sim.FakeController()
+    controller.zones[1].sensors[:4] = [15.0, 69.0, 22.0, 60.0]  # outdoor T/RH, indoor T/RH
+    await _setup(hass, monkeypatch, controller)
+    entity_id = _entity(hass, "binary_sensor", "ventilation_dries")
+    assert entity_id == "binary_sensor.inventer_zone_1_ventilation_dries"
+    state = hass.states.get(entity_id)
+    assert state.attributes["dew_point_difference_k"] == 4.5
+    assert state.state == ("on" if before == "on" else "off")
