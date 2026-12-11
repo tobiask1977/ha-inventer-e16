@@ -89,8 +89,8 @@ permanent changes, select another profile or edit its time program.
 ### Several zones
 
 With several zones, every zone with fans or sensors assigned or with a name, zone 1 included,
-becomes its own device below the controller. A named zone stays even without devices, so fans can
-be moved to it, as in the app. Each zone has its own fan, buttons, profile, command duration and
+becomes its own device below the controller. A named zone stays even without devices, as in the
+app. Each zone has its own fan, buttons, profile, command duration and
 sensors, and its commands go to that zone only. The fans of a zone always run together, so there
 are no controls for single fans. The controller device, then named *inVENTer Easy Connect e16*,
 keeps what applies to all zones: filter and service, firmware, Wi-Fi, alarms and the outdoor
@@ -106,8 +106,9 @@ values. Zone 1 always has the indoor values; zones 2–4 only with an indoor sen
 - Time programs belong to a profile, not to a zone: editing one changes every zone that uses
   that profile.
 - Every fan unit has a *Zone* select (only with several zones), and the action
-  `inventer_e16.set_device_zone` moves a fan unit or indoor sensor to another zone. The controller
-  and the outdoor sensor can't be moved.
+  `inventer_e16.set_device_zone` moves a fan unit or indoor sensor to another zone. The select
+  offers all four zones of the controller, named or not; a fan moved to an unused zone brings that
+  zone into use. The controller and the outdoor sensor can't be moved.
 - A fan moved between zones in use, here or in the app, moves below its new zone without a
   reload. When a radio device is added or removed, a zone comes into use or goes out of use, or an
   indoor sensor moves, the integration reloads by itself. Zones and devices the controller no
