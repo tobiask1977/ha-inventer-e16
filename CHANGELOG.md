@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.1 – unreleased
+## 0.5.1 – 2026-12-11
 
 - **Zone select offers all four zones** (#43): a zone created in the app without a name, or one
   that lost its last fan, could not be chosen in a fan's *Zone* select. The select now lists zones
