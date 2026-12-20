@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.2 – 2026-12-20
+
+- **Actions exist from the start**: the actions (`set_mode`, time programs, devices) were registered
+  with the fan platform. The platforms start in parallel, so after a restart the sensors could be
+  there before the fans, and an automation triggered by them failed with "action
+  inventer_e16.set_mode not found" and raised a repair issue. The actions are now registered when
+  the integration loads (`async_setup`), also while the controller isn't reachable yet.
+
 ## 0.5.1 – 2026-12-11
 
 - **Zone select offers all four zones** (#43): a zone created in the app without a name, or one
