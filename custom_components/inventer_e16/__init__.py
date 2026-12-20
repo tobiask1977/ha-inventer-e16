@@ -3,16 +3,24 @@
 """inVENTer Easy Connect e16 - local control over Wi-Fi (TLS-PSK)."""
 from homeassistant.const import Platform
 from homeassistant.core import callback
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import config_validation as cv, device_registry as dr
 from homeassistant.helpers.event import async_track_time_interval
 
 from . import client, coordinator
 from .client import zones_in_use
 from .const import CONF_DEVICE_ID, CONF_FIRMWARE_CATALOG, DOMAIN
 from .entity import INDOOR_SENSOR, zone_device_key
+from .services import async_setup_services
 
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.FAN, Platform.BUTTON,
              Platform.NUMBER, Platform.SELECT, Platform.UPDATE]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass, config):
+    """Service actions exist from the start, before any entry or platform is set up."""
+    async_setup_services(hass)
+    return True
 
 
 async def async_migrate_entry(hass, entry):
