@@ -4,12 +4,8 @@
 """Speed 1-4 and mode as time-limited command, off as unlimited pause - like the app."""
 import math
 
-import voluptuous as vol
-
 from homeassistant.components.fan import FanEntity, FanEntityFeature
-from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import config_validation as cv, entity_platform
 
 from . import client
 from .entity import E16Entity, MODELS
@@ -60,56 +56,7 @@ def program_response(profile, entries):
 async def async_setup_entry(hass, entry, async_add_entities):
     zones = entry.runtime_data.zone
     async_add_entities([E16Fan(zones, entry, "fan", zone_id=zone_id) for zone_id in zones.zone_ids])
-    entity_platform.async_get_current_platform().async_register_entity_service(
-        "set_mode",
-        {
-            vol.Required("mode"): vol.In(list(SET_MODE_MODES)),
-            vol.Optional("speed", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=SPEEDS)),
-            # Same range as the app: 15 min to 8 h
-            vol.Optional("minutes"): vol.All(vol.Coerce(int), vol.Range(min=15, max=480)),
-        },
-        "async_set_mode",
-    )
-    entity_platform.async_get_current_platform().async_register_entity_service(
-        "get_time_program",
-        {vol.Optional("profile"): vol.In(list(PROGRAM_PROFILES))},
-        "async_get_time_program",
-        supports_response=SupportsResponse.ONLY,
-    )
-    entry_fields = {
-        vol.Required("profile"): vol.In(list(PROGRAM_PROFILES)),
-        vol.Required("entry"): vol.All(vol.Coerce(int), vol.Range(min=0, max=client.PROGRAM_ENTRIES - 1)),
-    }
-    entity_platform.async_get_current_platform().async_register_entity_service(
-        "set_time_program_entry",
-        {
-            **entry_fields,
-            vol.Required("time"): cv.time,
-            vol.Required("days"): vol.All(cv.ensure_list, [vol.In(DAYS)], vol.Length(min=1)),
-            vol.Required("mode"): vol.In(list(SET_MODE_MODES)),
-            vol.Optional("speed", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=SPEEDS)),
-        },
-        "async_set_time_program_entry",
-        supports_response=SupportsResponse.OPTIONAL,
-    )
-    entity_platform.async_get_current_platform().async_register_entity_service(
-        "delete_time_program_entry", entry_fields, "async_delete_time_program_entry")
-    entity_platform.async_get_current_platform().async_register_entity_service(
-        "get_devices",
-        {vol.Optional("refresh", default=False): cv.boolean},
-        "async_get_devices",
-        supports_response=SupportsResponse.ONLY,
-    )
-    entity_platform.async_get_current_platform().async_register_entity_service(
-        "set_device_zone",
-        {
-            # Address 0 is the controller itself
-            vol.Required("address"): vol.All(vol.Coerce(int), vol.Range(min=1, max=client.MAX_DEVICES - 1)),
-            vol.Required("zone"): vol.All(vol.Coerce(int), vol.Range(min=1, max=client.MAX_ZONES)),
-        },
-        "async_set_device_zone",
-        supports_response=SupportsResponse.OPTIONAL,
-    )
+    # The service actions (set_mode, time programs, devices) are registered in services.py
 
 
 class E16Fan(E16Entity, FanEntity):

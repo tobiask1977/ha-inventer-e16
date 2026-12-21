@@ -486,3 +486,22 @@ async def test_ventilation_dries_keeps_its_hysteresis_across_a_restart(hass, mon
     state = hass.states.get(entity_id)
     assert state.attributes["dew_point_difference_k"] == 4.5
     assert state.state == ("on" if before == "on" else "off")
+
+
+async def test_service_actions_exist_before_the_controller_answers(hass, monkeypatch):
+    """The actions are registered when the integration loads, not with the fan platform: after a
+    restart the sensors could be there before the fans, and an automation triggered by them failed
+    with "action inventer_e16.set_mode not found"."""
+    def unreachable(self):
+        raise OSError("controller not reachable yet")
+
+    monkeypatch.setattr(client.E16Client, "_connect", unreachable)
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=DEVICE_ID, data=DATA, title="inVENTer Zone 1",
+                            minor_version=2)
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    for name in ("set_mode", "get_time_program", "set_time_program_entry", "delete_time_program_entry",
+                 "get_devices", "set_device_zone"):
+        assert hass.services.has_service(DOMAIN, name), name
