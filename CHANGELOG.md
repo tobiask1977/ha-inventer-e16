@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.3 – unreleased
+
+- **Ventilation dries keeps its state across a restart:** the sensor switches on from a dew point
+  difference of 5 K and off below 4 K. After a restart of Home Assistant it always started as off,
+  so with a difference between 4 and 5 K it stayed off until 5 K were reached again, and
+  automations based on it changed their behaviour. It now continues with its state from before the
+  restart.
+
 ## 0.5.2 – 2026-12-20
 
 - **Actions exist from the start**: the actions (`set_mode`, time programs, devices) were registered

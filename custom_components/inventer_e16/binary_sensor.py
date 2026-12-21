@@ -2,7 +2,8 @@
 # Copyright (c) 2026 Tobias Krautkremer
 """Status flag, filter/service due and missing radio devices from the status bits."""
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
-from homeassistant.const import EntityCategory
+from homeassistant.const import STATE_ON, EntityCategory
+from homeassistant.helpers.restore_state import RestoreEntity
 
 from . import client
 from .entity import E16Entity, zone_has
@@ -123,13 +124,20 @@ class E16Alarm(E16Entity, BinarySensorEntity):
                     or any(d["status"] & client.DEV_ALARM for d in self.coordinator.data["devices"]))
 
 
-class E16VentilationDries(E16Entity, BinarySensorEntity):
+class E16VentilationDries(E16Entity, RestoreEntity, BinarySensorEntity):
     """On while bringing in outdoor air would dry the room noticeably (dew point rule, hysteresis)."""
     _attr_icon = "mdi:water-off"
 
     def __init__(self, coordinator, entry, key, zone_id=1):
         super().__init__(coordinator, entry, key, zone_id=zone_id)
         self._on = False
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        # The hysteresis continues across a restart: between the two limits, the state before it
+        # decides, as it would have without the restart
+        if (last := await self.async_get_last_state()) is not None:
+            self._on = last.state == STATE_ON
 
     @property
     def is_on(self):
